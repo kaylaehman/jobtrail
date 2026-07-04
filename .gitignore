@@ -64,7 +64,17 @@ test-results/
 .claude/
 CLAUDE.md
 
+# ruflo vector DB artifact — never commit
+ruvector.db
+
+# local security audit notes — keep out of the repo
+SECURITY-AUDIT-*.md
+
 # misc
 *.tmp
 *.bak
 *.orig
+
+# local secrets / editor cruft (sweep 2026-07-04)
+.claude/settings.local.json
+._*
