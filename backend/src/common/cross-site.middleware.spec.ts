@@ -10,7 +10,7 @@ describe('rejectCrossSiteWrites', () => {
     const app = express();
     app.use(rejectCrossSiteWrites(['http://localhost:3000']));
     app.use(json());
-    app.all('*', (_req, res) => void res.send('ok'));
+    app.all('/{*path}', (_req, res) => void res.send('ok'));
     server = app.listen(0, '127.0.0.1', done);
   });
   afterAll((done) => void server.close(done));
