@@ -4,7 +4,8 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-jobtrail}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jobtrail}
+      # Required (fails closed) — no weak default. See .env.example for generating one.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set (copy .env.example to .env)}
       POSTGRES_DB: ${POSTGRES_DB:-jobtrail}
     volumes:
       - jobtrail_pgdata:/var/lib/postgresql/data
@@ -35,12 +36,17 @@ services:
       jobspy:
         condition: service_started
     environment:
-      DATABASE_URL: ${DATABASE_URL:-postgresql://jobtrail:jobtrail@db:5432/jobtrail?schema=public}
+      # Built from the required POSTGRES_PASSWORD (no baked jobtrail:jobtrail default).
+      DATABASE_URL: ${DATABASE_URL:-postgresql://${POSTGRES_USER:-jobtrail}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-jobtrail}?schema=public}
       JOBSPY_URL: ${JOBSPY_URL:-http://jobspy:8001}
       PORT: ${BACKEND_PORT:-8000}
       NODE_ENV: production
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:${FRONTEND_PORT:-3000}}
+    # Bind to localhost only — this API has NO authentication, so it must not be
+    # LAN-exposed. For multi-device/remote access use compose.hub.yml / the Portainer
+    # stack (frontend nginx reverse-proxies /api) behind Cloudflare Access.
     ports:
-      - "${BACKEND_PORT:-8000}:8000"
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
 
   frontend:
     build:

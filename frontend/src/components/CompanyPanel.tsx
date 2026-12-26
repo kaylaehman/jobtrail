@@ -6,6 +6,7 @@ import {
   useUpdateJob,
 } from '../api/hooks';
 import { useAppSettings } from '../lib/settings-context';
+import { safeHref } from '../lib/url';
 import { CompanyPicker } from './CompanyPicker';
 
 // Sidebar-style company profile on the JobDetail page. Three visual states driven by the
@@ -145,7 +146,7 @@ function CompanyFacts({ company }: { company: Company }) {
       ))}
       {company.website && (
         <a
-          href={company.website}
+          href={safeHref(company.website)}
           target="_blank"
           rel="noreferrer"
           className="text-brand-sky underline hover:no-underline"
@@ -185,7 +186,7 @@ function CompanyFooter({
         </span>
         {company.wikipediaUrl && (
           <a
-            href={company.wikipediaUrl}
+            href={safeHref(company.wikipediaUrl)}
             target="_blank"
             rel="noreferrer"
             className="underline hover:no-underline"

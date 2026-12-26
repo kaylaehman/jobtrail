@@ -8,6 +8,7 @@ import {
   IsOptional,
   IsString,
   Max,
+  MaxLength,
   Min,
 } from 'class-validator';
 import { JobSource, JobType } from '@prisma/client';
@@ -27,10 +28,10 @@ export class DiscoverSearchDto {
   @IsEnum(JobSource, { each: true })
   sites!: DiscoverSite[];
 
-  @IsString()
+  @IsString() @MaxLength(200)
   searchTerm!: string;
 
-  @IsOptional() @IsString()
+  @IsOptional() @IsString() @MaxLength(200)
   location?: string;
 
   @IsOptional() @IsInt() @Min(1) @Max(200)

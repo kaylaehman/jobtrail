@@ -17,7 +17,8 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-jobtrail}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jobtrail}
+      # Required (fails closed) — no weak default. Generate one, e.g. openssl rand -base64 24
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
       POSTGRES_DB: ${POSTGRES_DB:-jobtrail}
     volumes:
       - jobtrail_pgdata:/var/lib/postgresql/data
@@ -45,7 +46,7 @@ services:
       jobspy:
         condition: service_started
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-jobtrail}:${POSTGRES_PASSWORD:-jobtrail}@db:5432/${POSTGRES_DB:-jobtrail}?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-jobtrail}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-jobtrail}?schema=public
       JOBSPY_URL: http://jobspy:8001
       PORT: 8000
       NODE_ENV: production

@@ -33,8 +33,10 @@ export class RoundsService {
     });
   }
 
-  async update(id: string, dto: UpdateRoundDto) {
-    const existing = await this.prisma.interviewRound.findUnique({ where: { id } });
+  async update(jobId: string, id: string, dto: UpdateRoundDto) {
+    // Scope by the parent jobId (from the /jobs/:jobId/rounds/:id route) so a round
+    // can't be updated through a job it doesn't belong to — the URL implies ownership.
+    const existing = await this.prisma.interviewRound.findFirst({ where: { id, jobApplicationId: jobId } });
     if (!existing) throw new NotFoundException(`Round ${id} not found`);
     return this.prisma.interviewRound.update({
       where: { id },
@@ -51,8 +53,8 @@ export class RoundsService {
     });
   }
 
-  async remove(id: string) {
-    const existing = await this.prisma.interviewRound.findUnique({ where: { id } });
+  async remove(jobId: string, id: string) {
+    const existing = await this.prisma.interviewRound.findFirst({ where: { id, jobApplicationId: jobId } });
     if (!existing) throw new NotFoundException(`Round ${id} not found`);
     await this.prisma.interviewRound.delete({ where: { id } });
     return { deleted: true };

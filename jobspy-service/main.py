@@ -34,14 +34,17 @@ _cache: TTLCache = TTLCache(maxsize=128, ttl=CACHE_TTL)
 
 
 class SearchRequest(BaseModel):
+    # Bounds are defense-in-depth: the backend already validates, but if this
+    # sidecar port were ever reachable, an unbounded results_wanted would let a
+    # caller drive endless upstream scraping (resource burn + IP ban).
     site_name: List[str] = Field(default_factory=lambda: ["linkedin", "indeed"])
-    search_term: str
-    location: Optional[str] = None
-    results_wanted: int = 25
+    search_term: str = Field(..., max_length=1000)
+    location: Optional[str] = Field(default=None, max_length=1000)
+    results_wanted: int = Field(default=25, ge=1, le=200)
     # Skip the first N results — used by the frontend's "Load more" pagination so a single
     # logical search can pull pages 0, 25, 50, … without rerunning everything from scratch.
-    offset: int = 0
-    hours_old: Optional[int] = None
+    offset: int = Field(default=0, ge=0)
+    hours_old: Optional[int] = Field(default=None, ge=1)
     is_remote: Optional[bool] = None
     job_type: Optional[str] = None  # "fulltime" | "parttime" | "contract" | "internship"
 
@@ -68,7 +71,9 @@ class SearchResponse(BaseModel):
     results: List[JobResult]
 
 
-app = FastAPI(title="JobTrail JobSpy Sidecar", version="0.1.0")
+# docs_url/redoc_url disabled: this is an internal sidecar, not a public API, so
+# don't expose an interactive schema/endpoint explorer.
+app = FastAPI(title="JobTrail JobSpy Sidecar", version="0.1.0", docs_url=None, redoc_url=None)
 
 
 @app.get("/health")
@@ -134,8 +139,10 @@ def search(req: SearchRequest):
             proxies=PROXIES,
         )
     except Exception as exc:  # noqa: BLE001
+        # Log full detail server-side, but don't echo the raw exception to the caller:
+        # jobspy/requests errors can embed the configured proxy URL (incl. credentials).
         logger.exception("scrape_jobs failed")
-        raise HTTPException(status_code=502, detail=f"jobspy error: {exc}") from exc
+        raise HTTPException(status_code=502, detail="upstream scrape failed") from exc
 
     results: List[JobResult] = []
     if df is not None and len(df) > 0:

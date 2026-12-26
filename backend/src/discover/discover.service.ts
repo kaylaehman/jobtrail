@@ -53,11 +53,14 @@ export class DiscoverService {
       );
       return data;
     } catch (err) {
-      const message = axios.isAxiosError(err)
+      const detail = axios.isAxiosError(err)
         ? err.response?.data?.detail ?? err.message
         : 'unknown jobspy error';
-      this.logger.error(`JobSpy search failed: ${message}`);
-      throw new HttpException({ error: 'jobspy_unreachable', message }, 502);
+      // Log the real detail server-side, but return a generic message — the raw
+      // axios/error text can leak the internal sidecar host/IP (and any proxy creds
+      // embedded in a connection error) to the client.
+      this.logger.error(`JobSpy search failed: ${detail}`);
+      throw new HttpException({ error: 'jobspy_unreachable', message: 'Discover service is unavailable. Try again shortly.' }, 502);
     }
   }
 

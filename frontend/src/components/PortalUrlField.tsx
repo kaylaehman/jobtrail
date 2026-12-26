@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useUpdateJob } from '../api/hooks';
+import { safeHref } from '../lib/url';
 
 // Inline editable "Application Portal URL" — the company-careers-portal link the user revisits
 // to check application status. Distinct from `jobUrl` (the public listing). Three visual states:
@@ -86,7 +87,7 @@ export function PortalUrlField({ jobId, value }: { jobId: string; value: string 
       <span className="text-slate-400">Application Portal:</span>
       <a
         className="text-applied underline truncate max-w-md"
-        href={value}
+        href={safeHref(value)}
         target="_blank"
         rel="noreferrer"
         title={value}

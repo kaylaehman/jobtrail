@@ -7,6 +7,7 @@ import {
   IsObject,
   IsOptional,
   IsString,
+  MaxLength,
 } from 'class-validator';
 import { CompanyMatchStatus, JobSource, JobStatus, JobType } from '@prisma/client';
 import { CreateJobDto } from './create-job.dto';
@@ -31,13 +32,13 @@ export class UpdateJobDto implements Partial<CreateJobDto> {
   @IsOptional() @IsString()
   sourceJobId?: string;
 
-  @IsOptional() @IsString()
+  @IsOptional() @IsString() @MaxLength(2048)
   jobUrl?: string;
 
-  @IsOptional() @IsString()
+  @IsOptional() @IsString() @MaxLength(2048)
   applicationPortalUrl?: string;
 
-  @IsOptional() @IsString()
+  @IsOptional() @IsString() @MaxLength(200)
   location?: string;
 
   @IsOptional() @IsInt()
@@ -46,13 +47,13 @@ export class UpdateJobDto implements Partial<CreateJobDto> {
   @IsOptional() @IsInt()
   salaryMax?: number;
 
-  @IsOptional() @IsString()
+  @IsOptional() @IsString() @MaxLength(10)
   salaryCurrency?: string;
 
   @IsOptional() @IsBoolean()
   remote?: boolean;
 
-  @IsOptional() @IsString()
+  @IsOptional() @IsString() @MaxLength(20_000)
   description?: string;
 
   @IsOptional() @IsEnum(JobStatus)

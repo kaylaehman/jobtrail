@@ -4,6 +4,7 @@ import { useCompany, useJobs, useRefreshCompany } from '../api/hooks';
 import { StatusPill } from '../components/StatusPill';
 import { BackButton } from '../components/BackButton';
 import { useAppSettings } from '../lib/settings-context';
+import { safeHref } from '../lib/url';
 
 // Standalone /companies/:id view. Mirrors the CompanyPanel layout on JobDetail but adds the
 // list of applications at this company so users can see clusters ("I've applied to 4 roles
@@ -66,7 +67,7 @@ export function CompanyDetail() {
           </span>
           {company.wikipediaUrl && (
             <a
-              href={company.wikipediaUrl}
+              href={safeHref(company.wikipediaUrl)}
               target="_blank"
               rel="noreferrer"
               className="underline hover:no-underline"
@@ -161,7 +162,7 @@ function CompanyFacts({
       ))}
       {website && (
         <a
-          href={website}
+          href={safeHref(website)}
           target="_blank"
           rel="noreferrer"
           className="text-brand-sky underline hover:no-underline"

@@ -19,12 +19,12 @@ export class RoundsController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() dto: UpdateRoundDto) {
-    return this.rounds.update(id, dto);
+  update(@Param('jobId') jobId: string, @Param('id') id: string, @Body() dto: UpdateRoundDto) {
+    return this.rounds.update(jobId, id, dto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.rounds.remove(id);
+  remove(@Param('jobId') jobId: string, @Param('id') id: string) {
+    return this.rounds.remove(jobId, id);
   }
 }

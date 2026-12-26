@@ -25,6 +25,7 @@ import {
   STATUS_LABEL,
 } from '../lib/format';
 import { useAppSettings } from '../lib/settings-context';
+import { safeHref } from '../lib/url';
 import type { InterviewRound, JobStatus, RoundStatus, RoundType } from '../api/types';
 
 export function JobDetail() {
@@ -77,7 +78,7 @@ export function JobDetail() {
               {job.location && <span className="ml-2">📍 {job.location}</span>}
               {job.remote && <span className="ml-2">🌐 Remote</span>}
               {job.jobUrl && (
-                <a className="ml-2 text-applied underline" href={job.jobUrl} target="_blank" rel="noreferrer">
+                <a className="ml-2 text-applied underline" href={safeHref(job.jobUrl)} target="_blank" rel="noreferrer">
                   Source ↗
                 </a>
               )}

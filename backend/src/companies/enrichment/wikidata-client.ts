@@ -73,7 +73,10 @@ export class WikidataClient {
   }
 
   async getEntity(qid: string): Promise<WikidataEntity | null> {
-    const url = `${ENTITY_URL}/${qid}.json`;
+    // Defense in depth: callers validate qid via QidDto, but guard here too so a
+    // future caller can't interpolate an unvalidated value into the URL path.
+    if (!/^Q\d+$/.test(qid)) return null;
+    const url = `${ENTITY_URL}/${encodeURIComponent(qid)}.json`;
     let data: EntityDataResponse;
     try {
       data = await this.http.get<EntityDataResponse>(url);
@@ -94,6 +97,9 @@ export class WikidataClient {
   }
 
   async getCompanyFacts(qid: string): Promise<WikidataCompanyFacts> {
+    // Guard before qid is interpolated into the SPARQL query (buildSparql) — blocks
+    // SPARQL injection if an unvalidated value ever reaches here.
+    if (!/^Q\d+$/.test(qid)) return {};
     const url = `${SPARQL_URL}?query=${encodeURIComponent(buildSparql(qid))}&format=json`;
     let data: SparqlResponse;
     try {

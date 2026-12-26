@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useDiscoverImport, useDiscoverSearch, type DiscoverSearchInput } from '../api/hooks';
 import { formatSalaryRange, isJobType } from '../lib/format';
+import { safeHref } from '../lib/url';
 import type { DiscoverResult } from '../api/types';
 
 const SITES = ['linkedin', 'indeed', 'glassdoor', 'google', 'ziprecruiter'] as const;
@@ -255,7 +256,7 @@ export function Discover() {
                   <tr key={`${r.site}-${r.id}`} className="border-t border-slate-700 hover:bg-slate-900/50">
                     <td className="px-3 py-2">
                       {r.job_url ? (
-                        <a href={r.job_url} target="_blank" rel="noreferrer" className="hover:underline font-medium">
+                        <a href={safeHref(r.job_url)} target="_blank" rel="noreferrer" className="hover:underline font-medium">
                           {r.title ?? '—'}
                         </a>
                       ) : (
