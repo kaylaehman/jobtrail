@@ -69,7 +69,7 @@ export class CompaniesService {
   // creates a fresh row if neither matches, and returns the row. Does not enrich here —
   // enrichment is scheduled by the caller via `enqueueIfStale`.
   async findOrCreateByNameOrDomain(name: string, domain?: string | null): Promise<Company> {
-    const cleanDomain = domain ? domain.toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '') : null;
+    const cleanDomain = domain ? domain.toLowerCase().replace(/^https?:\/\//, '').split('/')[0] : null;
     if (cleanDomain) {
       const byDomain = await this.prisma.company.findUnique({ where: { domain: cleanDomain } });
       if (byDomain) return byDomain;

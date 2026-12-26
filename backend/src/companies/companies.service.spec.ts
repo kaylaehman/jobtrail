@@ -61,6 +61,21 @@ describe('CompaniesService.findOrCreateByNameOrDomain', () => {
     expect(result.id).toBe('c-existing');
   });
 
+  it('strips the path from the domain in linear time', async () => {
+    const prisma = makePrismaMock();
+    const existing = baseCompany({ id: 'c-existing', domain: 'chevron.com' });
+    prisma.company.findUnique.mockImplementation(({ where }) =>
+      where.domain === 'chevron.com' ? Promise.resolve(existing) : Promise.resolve(null),
+    );
+    const svc = new CompaniesService(prisma as unknown as PrismaService, enrichmentStub, wikidataStub);
+    // The trailing newline made the old regex backtrack quadratically (about 12s at this size).
+    const url = `https://Chevron.com${'/'.repeat(100_000)}\n`;
+    const start = performance.now();
+    const result = await svc.findOrCreateByNameOrDomain('Chevron Corp', url);
+    expect(result.id).toBe('c-existing');
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
   it('returns existing row matched by normalized name', async () => {
     const prisma = makePrismaMock();
     const existing = baseCompany({ id: 'c-existing', normalizedName: 'chevron' });
