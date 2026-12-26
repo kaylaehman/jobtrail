@@ -2,6 +2,12 @@
 
 ![JobTrail — Track. Discover. Land.](./docs/jobtrail-banner.png)
 
+> [!WARNING]
+> **JobTrail has no login.** Anyone who can open the page can read, change and
+> delete all of your data. By default the web UI is reachable by every device on
+> your network. Run it only on a network you trust, and never put it on the
+> internet without a sign-in in front, such as Cloudflare Access or a VPN.
+
 A self-hosted job-application tracker with a JobSpy-powered discovery pipeline
 and a keyless company-enrichment layer (Wikipedia + Wikidata + SEC EDGAR).
 
@@ -349,6 +355,11 @@ frontend's nginx reverse-proxies `/api/*` to the backend container over the
 compose network, so there's no CORS, no exposed backend port, and no TLS for
 you to terminate.
 
+> [!WARNING]
+> A public hostname makes JobTrail reachable by anyone on the internet, and
+> JobTrail has no login. Before adding the hostname, create a Cloudflare Access
+> application for it that allows only your own email.
+
 ### 1. Cloudflare Tunnel — add a Public Hostname
 
 In the Cloudflare Zero Trust dashboard, on the tunnel that runs on your
@@ -368,7 +379,7 @@ In Portainer: **Stacks → Add stack → Git repository**.
 | Field                | Value                                                        |
 | -------------------- | ------------------------------------------------------------ |
 | Name                 | `jobtrail`                                                   |
-| Repository URL       | `https://github.com/kaylaehman/jobtrail`                     |
+| Repository URL       | `https://github.com/KAE-Labs/jobtrail`                       |
 | Repository reference | `refs/heads/main`                                            |
 | Compose path         | `docker-compose.portainer.yml`                               |
 | Enable auto-update   | optional — polls the repo and redeploys on commits           |

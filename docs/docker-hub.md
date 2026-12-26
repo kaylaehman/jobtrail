@@ -2,6 +2,11 @@
 
 **Self-hosted job-application tracker** with a JobSpy-powered discovery pipeline and a keyless company-enrichment layer (Wikipedia + Wikidata + SEC EDGAR). Built for one user, dark-themed, no auth, no external LLM calls.
 
+> **JobTrail has no login.** Anyone who can open the page can read, change and
+> delete all of your data. By default the web UI is reachable by every device on
+> your network. Run it only on a network you trust, and never put it on the
+> internet without a sign-in in front, such as Cloudflare Access or a VPN.
+
 This is one of three images that make up the JobTrail stack:
 
 | Image | Role |
@@ -59,7 +64,7 @@ The `compose.hub.yml` exposes everything via environment variables. Useful overr
 
 ## Source + full documentation
 
-<https://github.com/kaylaehman/jobtrail>
+<https://github.com/KAE-Labs/jobtrail>
 
 ---
 

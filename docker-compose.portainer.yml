@@ -78,6 +78,7 @@ services:
       - "${JOBTRAIL_FRONTEND_PORT:-3000}:80"
 
     # ---- Alternative: shared docker network with cloudflared ----
+    # WARNING: JobTrail has no login. Put Cloudflare Access in front of any public hostname.
     # If cloudflared is in its own Docker stack on the same host, you can drop the
     # `ports:` block above and instead attach the frontend to a shared external
     # network so cloudflared can reach it as `http://frontend:80` directly.
