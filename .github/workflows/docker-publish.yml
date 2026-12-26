@@ -19,6 +19,12 @@ name: Docker publish
 on:
   push:
     branches: [main]
+    # Docs that don't end up in an image. docs/docker-hub.md must still trigger a run, because
+    # sync-readme publishes it to Docker Hub.
+    paths-ignore:
+      - README.md
+      - SECURITY.md
+      - LICENSE
   workflow_dispatch:
 
 jobs:
