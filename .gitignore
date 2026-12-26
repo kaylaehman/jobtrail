@@ -78,3 +78,4 @@ SECURITY-AUDIT-*.md
 # local secrets / editor cruft (sweep 2026-07-04)
 .claude/settings.local.json
 ._*
+.fablize/

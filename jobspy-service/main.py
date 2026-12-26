@@ -29,6 +29,11 @@ PROXIES: Optional[List[str]] = (
     [p.strip() for p in PROXIES_RAW.split(",") if p.strip()] if PROXIES_RAW else None
 )
 
+# JobTrail and JobSpy spell this site differently. JobSpy rejects unknown names, which
+# fails the whole search (every site in it), so translate on the way in and back out.
+_TO_JOBSPY_SITE = {"ziprecruiter": "zip_recruiter"}
+_FROM_JOBSPY_SITE = {v: k for k, v in _TO_JOBSPY_SITE.items()}
+
 # maxsize chosen to comfortably hold a few dozen recent searches in memory.
 _cache: TTLCache = TTLCache(maxsize=128, ttl=CACHE_TTL)
 
@@ -128,13 +133,13 @@ def search(req: SearchRequest):
 
     try:
         df = scrape_jobs(
-            site_name=req.site_name,
+            site_name=[_TO_JOBSPY_SITE.get(s, s) for s in req.site_name],
             search_term=req.search_term,
             location=req.location,
             results_wanted=req.results_wanted,
             offset=req.offset,
             hours_old=req.hours_old,
-            is_remote=req.is_remote,
+            is_remote=bool(req.is_remote),  # JobSpy rejects None
             job_type=req.job_type,
             proxies=PROXIES,
         )
@@ -148,6 +153,7 @@ def search(req: SearchRequest):
     if df is not None and len(df) > 0:
         for _, row in df.iterrows():
             site = _clean(row.get("site")) or "unknown"
+            site = _FROM_JOBSPY_SITE.get(site, site)
             external_id = _clean(row.get("id")) or _clean(row.get("job_url")) or ""
             results.append(
                 JobResult(
