@@ -199,7 +199,7 @@ That's it — no Node / Python / Postgres needed on the host.
 If you just want to spin up JobTrail with no setup, grab the prebuilt-image compose file from this repo and run it. Multi-arch images cover Intel/AMD, Apple Silicon, and ARM SBCs.
 
 ```sh
-curl -O https://raw.githubusercontent.com/kaylaehman/jobtrail/main/compose.hub.yml
+curl -O https://raw.githubusercontent.com/KAE-Labs/jobtrail/main/compose.hub.yml
 docker compose -f compose.hub.yml up -d
 ```
 

@@ -1,7 +1,7 @@
 # JobTrail — quick-start stack using pre-built multi-arch images from Docker Hub.
 #
 # No clone needed. Run:
-#   curl -O https://raw.githubusercontent.com/kaylaehman/jobtrail/main/compose.hub.yml
+#   curl -O https://raw.githubusercontent.com/KAE-Labs/jobtrail/main/compose.hub.yml
 #   docker compose -f compose.hub.yml up -d
 # Then open http://localhost:3000.
 #
