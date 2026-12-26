@@ -22,7 +22,7 @@ All three are **multi-arch** (`linux/amd64` + `linux/arm64`) so the same images 
 ## Quick start (Docker Desktop / Docker Engine)
 
 ```bash
-curl -O https://raw.githubusercontent.com/kaylaehman/jobtrail/main/compose.hub.yml
+curl -O https://raw.githubusercontent.com/KAE-Labs/jobtrail/main/compose.hub.yml
 docker compose -f compose.hub.yml up -d
 ```
 
