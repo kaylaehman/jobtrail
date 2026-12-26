@@ -35,6 +35,7 @@ export function Discover() {
   const search = useDiscoverSearch();
   const importJob = useDiscoverImport();
   const [importedIds, setImportedIds] = useState<Set<string>>(new Set());
+  const [savingIds, setSavingIds] = useState<Set<string>>(new Set());
 
   // Pagination state. results accumulates across "Load more" clicks; page tracks the next
   // offset to request. exhausted flips true once a page comes back with fewer than PAGE_SIZE
@@ -99,21 +100,30 @@ export function Discover() {
 
   const handleImport = async (r: DiscoverResult) => {
     if (!r.company || !r.title) return;
-    await importJob.mutateAsync({
-      source: r.site,
-      sourceJobId: r.id,
-      company: r.company,
-      position: r.title,
-      jobUrl: r.job_url ?? undefined,
-      location: r.location ?? undefined,
-      salaryMin: r.min_amount ?? undefined,
-      salaryMax: r.max_amount ?? undefined,
-      salaryCurrency: r.currency ?? undefined,
-      remote: r.is_remote ?? undefined,
-      description: r.description ?? undefined,
-      jobType: isJobType(r.job_type) ? r.job_type : undefined,
-    });
-    setImportedIds((prev) => new Set(prev).add(r.id));
+    setSavingIds((prev) => new Set(prev).add(r.id));
+    try {
+      await importJob.mutateAsync({
+        source: r.site,
+        sourceJobId: r.id,
+        company: r.company,
+        position: r.title,
+        jobUrl: r.job_url ?? undefined,
+        location: r.location ?? undefined,
+        salaryMin: r.min_amount ?? undefined,
+        salaryMax: r.max_amount ?? undefined,
+        salaryCurrency: r.currency ?? undefined,
+        remote: r.is_remote ?? undefined,
+        description: r.description ?? undefined,
+        jobType: isJobType(r.job_type) ? r.job_type : undefined,
+      });
+      setImportedIds((prev) => new Set(prev).add(r.id));
+    } finally {
+      setSavingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(r.id);
+        return next;
+      });
+    }
   };
 
   const hasResults = results.length > 0;
@@ -252,6 +262,7 @@ export function Discover() {
             <tbody>
               {filteredResults.map((r) => {
                 const imported = importedIds.has(r.id);
+                const saving = savingIds.has(r.id);
                 return (
                   <tr key={`${r.site}-${r.id}`} className="border-t border-slate-700 hover:bg-slate-900/50">
                     <td className="px-3 py-2">
@@ -272,8 +283,8 @@ export function Discover() {
                       {formatSalaryRange(r.min_amount, r.max_amount, r.currency)}
                     </td>
                     <td className="px-3 py-2 text-right">
-                      <button className="btn" disabled={imported} onClick={() => handleImport(r)}>
-                        {imported ? '✅ Saved' : '💾 Save to tracker'}
+                      <button className="btn" disabled={imported || saving} onClick={() => handleImport(r)}>
+                        {imported ? '✅ Saved' : saving ? 'Saving…' : '💾 Save to tracker'}
                       </button>
                     </td>
                   </tr>

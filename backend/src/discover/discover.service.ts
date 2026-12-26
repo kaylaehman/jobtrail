@@ -2,6 +2,7 @@ import { HttpException, Injectable, Logger } from '@nestjs/common';
 import axios, { AxiosInstance } from 'axios';
 import { JobsService } from '../jobs/jobs.service';
 import { CompaniesService } from '../companies/companies.service';
+import { MAX_DESCRIPTION_LENGTH } from '../common/limits';
 import { DiscoverImportDto, DiscoverSearchDto } from './dto/discover.dto';
 
 // Shape returned by the JobSpy sidecar — keep it loose; the sidecar normalizes the DataFrame.
@@ -64,7 +65,31 @@ export class DiscoverService {
     }
   }
 
+  // LinkedIn search results have no description, and fetching one per result would burn
+  // through its rate limit. So fetch it here, only for the job being saved. Best effort:
+  // if LinkedIn blocks us the job still saves, and re-saving it later tries again.
+  private async fetchLinkedInDescription(sourceJobId: string): Promise<string | undefined> {
+    const jobId = /^li-(\d+)$/.exec(sourceJobId)?.[1];
+    if (!jobId) return undefined;
+    try {
+      const { data } = await this.http.post<{ description: string | null }>(
+        '/linkedin/description',
+        { job_id: jobId },
+        { timeout: 15_000 },
+      );
+      return data.description?.slice(0, MAX_DESCRIPTION_LENGTH) || undefined;
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : 'unknown error';
+      this.logger.warn(`LinkedIn description fetch failed for ${sourceJobId}: ${detail}`);
+      return undefined;
+    }
+  }
+
   async import(dto: DiscoverImportDto) {
+    const description =
+      dto.description ||
+      (dto.source === 'linkedin' ? await this.fetchLinkedInDescription(dto.sourceJobId) : undefined);
+
     let app = await this.jobs.upsertFromSource({
       source: dto.source,
       sourceJobId: dto.sourceJobId,
@@ -76,7 +101,7 @@ export class DiscoverService {
       salaryMax: dto.salaryMax,
       salaryCurrency: dto.salaryCurrency,
       remote: dto.remote,
-      description: dto.description,
+      description,
       jobType: dto.jobType,
       status: 'saved',
     });

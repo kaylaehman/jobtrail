@@ -267,6 +267,10 @@ Saving a row calls `/api/discover/import`, which upserts on
 `(source, sourceJobId)`. Re-importing the same row refreshes
 URL/salary/location/description but never overwrites your status or notes.
 
+LinkedIn search results don't include descriptions, so JobTrail fetches the
+description when you save a LinkedIn job: one extra request per save, none per
+search. If LinkedIn blocks the request, the job is saved without a description.
+
 ### LinkedIn rate-limit caveat
 
 From [python-jobspy's README](https://github.com/speedyapply/JobSpy#frequently-asked-questions):
