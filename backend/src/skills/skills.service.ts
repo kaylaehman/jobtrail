@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import nlp from 'compromise';
+import { MAX_DESCRIPTION_LENGTH } from '../common/limits';
 import { SKILL_CATEGORIES, SkillCategory } from './data/categories';
 
 export interface ExtractedSkills {
@@ -22,7 +23,7 @@ export class SkillsService {
    *   4. Flatten the matched skills into a single `tags` list for chip UI.
    */
   extract(description: string): ExtractedSkills {
-    const text = this.normalize(description);
+    const text = this.normalize(description.slice(0, MAX_DESCRIPTION_LENGTH));
     const skills = Object.fromEntries(
       (Object.keys(SKILL_CATEGORIES) as SkillCategory[]).map((category) => [
         category,
@@ -66,7 +67,7 @@ export class SkillsService {
   }
 
   private extractExperienceLevel(text: string): string | null {
-    const yearsMatch = text.match(/(\d+)\s*\+?\s*years?/);
+    const yearsMatch = text.match(/(?<!\d)(\d{1,2})\s*\+?\s*years?/);
     if (yearsMatch) {
       const years = parseInt(yearsMatch[1], 10);
       if (years >= 8) return `Staff/Principal (${years}+ years)`;

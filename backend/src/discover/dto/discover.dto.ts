@@ -11,7 +11,13 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
+import { Transform } from 'class-transformer';
 import { JobSource, JobType } from '@prisma/client';
+import { MAX_DESCRIPTION_LENGTH } from '../../common/limits';
+
+// Scraped text can run long; trim it so the import still succeeds.
+const Truncate = (max: number) =>
+  Transform(({ value }) => (typeof value === 'string' ? value.slice(0, max) : value));
 
 // Sites JobSpy supports for search. `manual` is excluded — it's only valid for tracker entries.
 export const DISCOVER_SITES = [
@@ -55,24 +61,24 @@ export class DiscoverImportDto {
   @IsEnum(JobSource)
   source!: DiscoverSite;
 
-  @IsString()
+  @IsString() @MaxLength(2048)
   sourceJobId!: string;
 
-  @IsString()
+  @Truncate(200) @IsString() @MaxLength(200)
   company!: string;
 
-  @IsString()
+  @Truncate(200) @IsString() @MaxLength(200)
   position!: string;
 
-  @IsOptional() @IsString()
+  @IsOptional() @IsString() @MaxLength(2048)
   jobUrl?: string;
 
   // Domain of the company's website, when JobSpy returns one. Strong dedup signal for the
   // CompaniesService cache lookup — bypasses the normalized-name match when present.
-  @IsOptional() @IsString()
+  @IsOptional() @IsString() @MaxLength(2048)
   companyUrl?: string;
 
-  @IsOptional() @IsString()
+  @IsOptional() @Truncate(200) @IsString() @MaxLength(200)
   location?: string;
 
   @IsOptional() @IsInt()
@@ -81,13 +87,13 @@ export class DiscoverImportDto {
   @IsOptional() @IsInt()
   salaryMax?: number;
 
-  @IsOptional() @IsString()
+  @IsOptional() @IsString() @MaxLength(10)
   salaryCurrency?: string;
 
   @IsOptional() @IsBoolean()
   remote?: boolean;
 
-  @IsOptional() @IsString()
+  @IsOptional() @Truncate(MAX_DESCRIPTION_LENGTH) @IsString() @MaxLength(MAX_DESCRIPTION_LENGTH)
   description?: string;
 
   @IsOptional() @IsEnum(JobType)

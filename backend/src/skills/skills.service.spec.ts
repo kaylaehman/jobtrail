@@ -19,6 +19,10 @@ describe('SkillsService', () => {
       expect(out.experienceLevel).toMatch(/Senior/);
     });
 
+    it('ignores numbers too long to be years of experience', () => {
+      expect(svc.extract('Founded 2024 years ago.').experienceLevel).toBeNull();
+    });
+
     it('detects hybrid work arrangement', () => {
       const out = svc.extract('Hybrid schedule: 3 days in office, 2 remote.');
       expect(out.workArrangement).toMatch(/Hybrid/);

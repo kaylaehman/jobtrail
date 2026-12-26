@@ -1,8 +1,9 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
-import { json, urlencoded } from 'express';
+import { json } from 'express';
 import { AppModule } from './app.module';
+import { rejectCrossSiteWrites } from './common/cross-site.middleware';
 
 async function bootstrap() {
   // Lock CORS to the known frontend origin(s) instead of reflecting any Origin.
@@ -19,8 +20,9 @@ async function bootstrap() {
     cors: { origin: corsOrigin, credentials: false },
     bodyParser: false,
   });
+  app.use(rejectCrossSiteWrites(corsOrigin));
+  // JSON only: the SPA never posts forms, and form posts skip the CORS preflight.
   app.use(json({ limit: '1mb' }));
-  app.use(urlencoded({ extended: true, limit: '1mb' }));
 
   app.setGlobalPrefix('api');
   app.useGlobalPipes(
